@@ -38,7 +38,7 @@ def card(kind,url=None,**kw):
 <h1>Enjoyed your visit?</h1>
 <p>We are a new garden café and every review helps other visitors find us. Scan to leave a few words. Thank you!</p>
 {qr_or_ph(url,"QR code for our review page")}
-<div class="small">Scan with your phone camera</div>'''
+<div class="small">Scan to review us on Tripadvisor</div>'''
   elif kind=='bnb':
     body=f'''<img class="logo" src="{LOGO}" style="width:48mm"><div class="eyebrow">Stayed in Hogsback?</div>
 <h1>A free mini milk tart with any coffee</h1>
