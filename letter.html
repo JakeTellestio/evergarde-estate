@@ -12,6 +12,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://jaketellestio.github.io/evergarde-estate/css/styles.css?v=20260927b">
   <link rel="icon" href="images/logo.png?v=20260927b" type="image/png">
+  <link rel="stylesheet" href="https://sibforms.com/forms/end-form/build/sib-styles.css">
+  <style>.input--hidden{display:none!important}#sib-container{background:transparent!important;border:0!important;padding:0!important;max-width:none!important}.sib-form{background:transparent!important;padding:0!important;font-family:inherit!important}.sib-form-block{padding:0!important}.sib-form-block__button{font-family:inherit!important}</style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -48,20 +50,43 @@
   <main id="main">
     <header class="page-hero"><div class="container"><span class="eyebrow">Once a month</span><h1>The Evergarde garden letter</h1><p>What is flowering, new on the Briar menu, Rosehip finds, stays and events at Evergarde. No spam, unsubscribe any time.</p></div></header>
     <section class="section"><div class="container"><div class="coming-soon">
-          <form class="interest-form" action="https://formsubmit.co/4c7409b8bdc652976e39547483825fff" method="POST" style="max-width:26rem;margin:0 auto;text-align:left;">
-            <input type="hidden" name="interest" value="Garden letter">
-            <input type="hidden" name="garden_letter" value="yes">
-            <input type="hidden" name="_subject" value="Evergarde garden letter signup">
-            <input type="hidden" name="_next" value="https://evergarde.estate/thanks.html">
-            <input type="hidden" name="_template" value="table">
-            <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
-            <label for="gl-name" style="display:block;font-size:0.9rem;">Name</label>
-            <input id="gl-name" type="text" name="name" required autocomplete="name" style="width:100%;padding:0.6rem;margin:0.25rem 0 0.75rem;border:1px solid #c9c2b4;border-radius:4px;font:inherit;">
-            <label for="gl-email" style="display:block;font-size:0.9rem;">Email</label>
-            <input id="gl-email" type="email" name="email" required autocomplete="email" style="width:100%;padding:0.6rem;margin:0.25rem 0 1rem;border:1px solid #c9c2b4;border-radius:4px;font:inherit;">
-            <button type="submit" class="btn btn-primary" style="width:100%;">Join the garden letter</button>
-            <p style="font-size:0.8rem;margin-top:0.5rem;text-align:center;">We only use your email for the garden letter and Evergarde news.</p>
-          </form>
+          <div class="sib-form" style="max-width:26rem;margin:0 auto;text-align:left;">
+            <div id="sib-form-container" class="sib-form-container">
+              <div id="error-message" class="sib-form-message-panel" role="alert" aria-atomic="true" style="display:none;padding:0.75rem;border:1px solid #B4707A;border-radius:4px;margin-bottom:1rem;">
+                <div class="sib-form-message-panel__text"><span class="sib-form-message-panel__inner-text">Sorry, that did not work. Please check your email address and try again.</span></div>
+              </div>
+              <div id="success-message" class="sib-form-message-panel" role="status" aria-atomic="true" style="display:none;padding:0.75rem;border:1px solid #8B9483;border-radius:4px;margin-bottom:1rem;">
+                <div class="sib-form-message-panel__text"><span class="sib-form-message-panel__inner-text">Thank you! Please check your inbox and click the link in our email to confirm your subscription.</span></div>
+              </div>
+              <div id="sib-container" class="sib-container--large sib-container--vertical">
+                <form id="sib-form" method="POST" action="https://c089296f.sibforms.com/serve/MUIFAKsidQ58qfBo3_aA5GBjjBWBKg_7eV2LVKz7zfaPhxXnbeyi_6ojAt-dS9EtsPlavQFj-NRsjnubVHJ3UhOb6Z1_7fSE8FRq9ieAduJnO8EpnTbq1jAyq1jW4tcZ_7QOxtdEUl95D1end7SKdjsqR-4Q5x8cUZOIN4ZgDxwbeZVq9HZcW3VC5_P049ot-aCDvdMJiI-qufB3QQ==" data-type="subscription">
+                  <div class="sib-input sib-form-block">
+                    <div class="form__entry entry_block">
+                      <div class="form__label-row">
+                        <label class="entry__label" for="EMAIL" data-required="*" style="display:block;font-size:0.9rem;">Email</label>
+                        <div class="entry__field"><input class="input" type="email" id="EMAIL" name="EMAIL" autocomplete="email" value="" placeholder="you@example.com" data-required="true" required style="width:100%;padding:0.6rem;margin:0.25rem 0 0.5rem;border:1px solid #c9c2b4;border-radius:4px;font:inherit;"></div>
+                      </div>
+                      <label class="entry__error entry__error--primary" style="font-size:0.8rem;color:#B4707A;"></label>
+                    </div>
+                  </div>
+                  <div class="sib-form-block"><button class="sib-form-block__button sib-form-block__button-with-loader btn btn-primary" form="sib-form" type="submit" style="width:100%;">Join the garden letter</button></div>
+                  <input type="text" name="email_address_check" value="" class="input--hidden" style="display:none" tabindex="-1" autocomplete="off">
+                  <input type="hidden" name="locale" value="en">
+                </form>
+              </div>
+            </div>
+            <p style="font-size:0.8rem;margin-top:0.75rem;text-align:center;">We send a confirmation email first: you are only added once you click its link. We only use your email for the garden letter, and you can unsubscribe any time.</p>
+          </div>
+          <script>
+            window.REQUIRED_CODE_ERROR_MESSAGE = 'Please choose a country code';
+            window.LOCALE = 'en';
+            window.EMAIL_INVALID_MESSAGE = window.SMS_INVALID_MESSAGE = "That email address does not look right. Please check it and try again.";
+            window.REQUIRED_ERROR_MESSAGE = "Please enter your email address.";
+            window.GENERIC_INVALID_MESSAGE = "That does not look right. Please check it and try again.";
+            window.translation = { common: { selectedList: '{quantity} list selected', selectedLists: '{quantity} lists selected', selectedOption: '{quantity} selected', selectedOptions: '{quantity} selected' } };
+            var AUTOHIDE = Boolean(0);
+          </script>
+          <script defer src="https://sibforms.com/forms/end-form/build/main.js"></script>
     </div></div></section>
   </main>
 
