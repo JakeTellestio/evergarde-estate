@@ -62,7 +62,28 @@ def fit_lines(d, s, kind, size, wght, maxw, maxlines, minsize):
 
 def load_photo(p):
     im = Image.open(p); im = ImageOps.exif_transpose(im)
-    return im.convert('RGB')
+    return trim_edges(im.convert('RGB'))
+
+def trim_edges(im, maxfrac=0.06):
+    """remove thin light/flat strips left on the edges by earlier crops (old frames, cream slivers)"""
+    g = ImageOps.grayscale(im); w, h = g.size; px = g.load()
+    def flat_light(vals):
+        m = sum(vals) / len(vals)
+        return m > 200 and max(vals) - min(vals) < 90
+    def row(y): return [px[x, y] for x in range(0, w, 3)]
+    def col(x): return [px[x, y] for y in range(0, h, 3)]
+    t = 0
+    while t < h * maxfrac and flat_light(row(t)): t += 1
+    b = h
+    while h - b < h * maxfrac and flat_light(row(b - 1)): b -= 1
+    l = 0
+    while l < w * maxfrac and flat_light(col(l)): l += 1
+    r = w
+    while w - r < w * maxfrac and flat_light(col(r - 1)): r -= 1
+    if (t, b, l, r) != (0, h, 0, w):
+        pad = 2  # take a couple of pixels more to clear any anti-aliased edge
+        im = im.crop((l + (pad if l else 0), t + (pad if t else 0), r - (pad if r < w else 0), b - (pad if b < h else 0)))
+    return im
 
 def smart_crop(im, tw_, th_):
     """crop to aspect tw/th keeping the busiest (most detailed) region"""
