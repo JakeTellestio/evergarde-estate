@@ -10,6 +10,7 @@ Variants:
 Options:
   --size square|portrait   1080x1080 (default) or 1080x1350
   --hours "OPEN 10AM – 4PM"  --kicker "..."  --price "R65"  --line "extra line" (repeatable, card/middle)
+  --url evergarde.estate/briar (default for BRIAR; "" for none)
   --brand BRIAR  --sub "at Evergarde Estate"  --footer "EVERGARDE ESTATE · 36 MAIN ROAD, HOGSBACK"
   --fill   crop the photo to fill its box (smart crop) instead of showing it whole (default: whole photo, EXIF-rotated)
 Never use em dashes in text."""
@@ -215,6 +216,13 @@ def build(a):
                 content = im.crop((m + 14, top, W - m - 14, bot))
                 out = Image.new('RGB', (W, H), BG); out.paste(content, (m + 14, want))
                 frame_lines(ImageDraw.Draw(out), W, H, m); im = out
+    if a.url:
+        # web address set into the bottom border, readable on a phone
+        d = ImageDraw.Draw(im); f_u = font('sans', 30, 500)
+        uw = int(tw(d, a.url, f_u, 3)); pad = 22
+        d.rectangle((W // 2 - uw // 2 - pad, H - m - 20, W // 2 + uw // 2 + pad, H - m + 18), fill=BG)
+        hgt = sum(f_u.getmetrics())
+        draw_text(d, W // 2, H - m - hgt // 2 - 2, a.url, f_u, GREEN, track=3)
     return im
 
 def main():
@@ -228,7 +236,10 @@ def main():
     ap.add_argument('--brand', default='BRIAR'); ap.add_argument('--sub', default='at Evergarde Estate')
     ap.add_argument('--footer', default='Evergarde Estate · 36 Main Road, Hogsback')
     ap.add_argument('--fill', action='store_true')
+    ap.add_argument('--url', default=None, help='web address in the bottom border; Briar adverts default to evergarde.estate/briar, use --url "" for none')
     a = ap.parse_args()
+    if a.url is None:
+        a.url = 'evergarde.estate/briar' if a.brand.upper() == 'BRIAR' else ''
     for s in [a.title, a.tagline, a.kicker, a.price, a.hours] + a.line:
         if '—' in s: sys.exit('no em dashes please')
     im = build(a)
