@@ -81,7 +81,7 @@ for name,note,items in S:
 ld["hasMenu"]={"@type":"Menu","name":"Briar Café menu","url":"https://evergarde.estate/coffee-shop.html#menu","hasMenuSection":secs}
 ld["priceRange"]="R15 to R98"
 ld["servesCuisine"]=["Coffee","Cafe","Cakes","Light lunches","Salads","Vegetarian","Vegan options"]
-ld["description"]="Garden café at Evergarde Estate in Hogsback: coffee, our Briar Rose latte, milkshakes, home-baked cakes and scones, quiches, soup, salads and paninis in a light-filled garden room overlooking old roses and big trees, with garden seating. Kids menu."
+ld["description"]="Garden café at Evergarde Estate in Hogsback: coffee, our Briar Rose latte, milkshakes, home-baked cakes and scones, quiches, soup, salads and paninis in a light-filled garden room overlooking old roses and big trees. Kids menu."
 s=s[:m.start(2)]+"\n"+json.dumps(ld,ensure_ascii=False,indent=1)+"\n  "+s[m.end(2):]
 s=s.replace('content="Briar Café, the garden café at Evergarde Estate, 36 Main Road, Hogsback. Coffee, cakes, quiches and paninis','content="Briar Café, the garden café at Evergarde Estate, 36 Main Road, Hogsback. Coffee, Briar Rose latte, cakes, scones, quiches, soup, salads, paninis and a kids menu')
 open(P,'w',encoding='utf-8').write(s)
