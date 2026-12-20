@@ -121,8 +121,13 @@ def frame_lines(d, W, H, m):
     d.rectangle((m, m, W - m, H - m), outline=LINE, width=2)
     d.rectangle((m + 10, m + 10, W - m - 10, H - m - 10), outline=LINE, width=1)
 
+EMBLEM = {'path': SPRIG, 'scale': 1.0}
+
 def sprig(canvas, cx, y, h):
-    sp = Image.open(SPRIG).convert('RGBA'); s = h / sp.height
+    # the small emblem above or beside the brand: leaf sprig by default, rosehip for ROSEHIP
+    if EMBLEM['scale'] != 1.0:
+        big = h * EMBLEM['scale']; y = y - (big - h) * 0.6; h = big
+    sp = Image.open(EMBLEM['path']).convert('RGBA'); s = h / sp.height
     sp = sp.resize((max(1, int(sp.width * s)), int(h)), Image.LANCZOS)
     canvas.paste(sp, (int(cx - sp.width / 2), int(y)), sp); return sp.width
 
@@ -233,13 +238,21 @@ def main():
     ap.add_argument('--hours', default='Open 10am – 4pm')
     ap.add_argument('--kicker', default=''); ap.add_argument('--price', default='')
     ap.add_argument('--line', action='append', default=[])
-    ap.add_argument('--brand', default='BRIAR'); ap.add_argument('--sub', default='at Evergarde Estate')
+    ap.add_argument('--brand', default='BRIAR'); ap.add_argument('--sub', default=None, help='default: at Evergarde Estate (ROSEHIP: Gifts at Evergarde Estate)')
+    ap.add_argument('--emblem', default=None, help='PNG to use instead of the leaf sprig; ROSEHIP defaults to rosehip-emblem.png')
     ap.add_argument('--footer', default='Evergarde Estate · 36 Main Road, Hogsback')
     ap.add_argument('--fill', action='store_true')
     ap.add_argument('--url', default=None, help='web address in the bottom border; Briar adverts default to evergarde.estate/briar, use --url "" for none')
     a = ap.parse_args()
+    B = a.brand.upper()
+    if a.sub is None:
+        a.sub = 'Gifts at Evergarde Estate' if B == 'ROSEHIP' else 'at Evergarde Estate'
     if a.url is None:
-        a.url = 'evergarde.estate/briar' if a.brand.upper() == 'BRIAR' else ''
+        a.url = {'BRIAR': 'evergarde.estate/briar', 'ROSEHIP': 'evergarde.estate'}.get(B, '')
+    if a.emblem is None and B == 'ROSEHIP':
+        a.emblem = os.path.join(HERE, 'rosehip-emblem.png')
+    if a.emblem:
+        EMBLEM['path'] = a.emblem; EMBLEM['scale'] = 1.45
     for s in [a.title, a.tagline, a.kicker, a.price, a.hours] + a.line:
         if '—' in s: sys.exit('no em dashes please')
     im = build(a)
