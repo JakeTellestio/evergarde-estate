@@ -47,7 +47,7 @@
       'images/gallery-02.jpg',
       'images/gallery-03.jpg',
       'images/gallery-04.jpg',
-      'images/gallery-05.jpeg',
+      'images/nursery-garden.jpg',
       'images/gallery-06.jpeg',
       'images/gallery-07.jpeg',
       'images/gallery-08.jpeg',
