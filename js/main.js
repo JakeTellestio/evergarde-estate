@@ -162,3 +162,27 @@
     if (e.key === "ArrowRight") openAt(index + 1);
   });
 })();
+
+/* ChatGPT ad test: visitors who arrive with ?src=chatgpt get WhatsApp buttons that say so, for the rest of their visit. */
+(function () {
+  var MSG = "Hi, I found Evergarde on ChatGPT";
+  var flag = false;
+  try {
+    if (new URLSearchParams(location.search).get("src") === "chatgpt") sessionStorage.setItem("evg_src", "chatgpt");
+    flag = sessionStorage.getItem("evg_src") === "chatgpt";
+  } catch (e) {
+    try { flag = new URLSearchParams(location.search).get("src") === "chatgpt"; } catch (e2) { flag = false; }
+  }
+  if (!flag) return;
+  var links = document.querySelectorAll('a[href*="wa.me/"]');
+  for (var i = 0; i < links.length; i++) {
+    try {
+      var u = new URL(links[i].href);
+      var old = u.searchParams.get("text") || "";
+      if (old.indexOf(MSG) === 0) continue;
+      var rest = old.replace(/^Hi,?\s*/i, "");
+      u.searchParams.set("text", rest ? MSG + ". " + rest.charAt(0).toUpperCase() + rest.slice(1) : MSG);
+      links[i].href = u.toString();
+    } catch (e) {}
+  }
+})();
