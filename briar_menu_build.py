@@ -36,7 +36,7 @@ S=[
 ("Paninis","White or wholewheat / Portuguese roll / ciabatta. All served with a small side salad.",[
  ("The Classic (vegetarian)","Cheese and tomato",[("white or wholewheat",50),("Portuguese roll",58),("ciabatta",65)]),
  ("The Head Gardener","Ham, melted cheese and ripe tomato with a touch of Dijon mustard",[("white or wholewheat",75),("Portuguese roll",82),("ciabatta",88)]),
- ("The Potting Shed","Chicken mayo, cheddar and chutney",[("white or wholewheat",75),("Portuguese roll",82),("ciabatta",88)]),
+ ("The Potting Shed","Creamy chicken mayo with melted cheese and a sweet chutney, served with a generous side salad",[("white or wholewheat",75),("Portuguese roll",82),("ciabatta",88)]),
  ("The Meadow (vegan)","Our homemade hummus layered with olives, red onion, cucumber and ripe tomato, served with a fresh garden side salad",[("white or wholewheat",75),("Portuguese roll",82),("ciabatta",88)]),
  ("The Firethorn","Grilled chicken, cream cheese and peppadews",[("white or wholewheat",80),("Portuguese roll",88),("ciabatta",92)]),
  ("Bee & Blossom (vegetarian)","Brie, honey and apple",[("white or wholewheat",80),("Portuguese roll",88),("ciabatta",92)]),
