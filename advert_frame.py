@@ -221,6 +221,11 @@ def build(a):
                 content = im.crop((m + 14, top, W - m - 14, bot))
                 out = Image.new('RGB', (W, H), BG); out.paste(content, (m + 14, want))
                 frame_lines(ImageDraw.Draw(out), W, H, m); im = out
+    if getattr(a, 'theme', None) == 'kids-festive':
+        ov = os.path.join(HERE, 'kids-festive-%s.png' % ('portrait' if H > W else 'square'))
+        if os.path.exists(ov):
+            o = Image.open(ov).convert('RGBA').resize((W, H))
+            im = Image.alpha_composite(im.convert('RGBA'), o).convert('RGB')
     if a.url:
         # web address set into the bottom border, readable on a phone
         d = ImageDraw.Draw(im); f_u = font('sans', 30, 500)
@@ -242,6 +247,7 @@ def main():
     ap.add_argument('--emblem', default=None, help='PNG to use instead of the leaf sprig; ROSEHIP defaults to rosehip-emblem.png')
     ap.add_argument('--footer', default='Evergarde Estate · 36 Main Road, Hogsback')
     ap.add_argument('--fill', action='store_true')
+    ap.add_argument('--theme', default=None, choices=[None, 'kids-festive'], help='kids-festive: fine line-art border (stars, holly, roses, teddy, bunny) in the brand palette')
     ap.add_argument('--url', default=None, help='web address in the bottom border; Briar adverts default to evergarde.estate/briar, use --url "" for none')
     a = ap.parse_args()
     B = a.brand.upper()
