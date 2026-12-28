@@ -179,7 +179,8 @@
     try {
       var u = new URL(links[i].href);
       var old = u.searchParams.get("text") || "";
-      if (old.indexOf(MSG) === 0) continue;
+      u.pathname = "/27832529947";
+      if (old.indexOf(MSG) === 0) { links[i].href = u.toString(); continue; }
       var rest = old.replace(/^Hi,?\s*/i, "");
       u.searchParams.set("text", rest ? MSG + ". " + rest.charAt(0).toUpperCase() + rest.slice(1) : MSG);
       links[i].href = u.toString();
