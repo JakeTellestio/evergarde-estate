@@ -365,7 +365,7 @@ def build_elegant(a):
         y += 12 * S
         if a.price:
             fp = font('serif', 50 * S, 600); fl = font('sans', 20 * S, 500)
-            label = (a.line[0] if a.line else 'By the slice').upper()
+            label = (a.line[0] if a.line else 'Each').upper()
             lw_ = tw(d, label, fl, 4 * S); pw_ = d.textlength(a.price, font=fp); gap = 300 * S
             x0 = cx - (lw_ + gap + pw_) // 2
             asc = fp.getmetrics()[0]; base = y + asc
