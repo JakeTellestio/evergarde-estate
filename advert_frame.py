@@ -242,7 +242,9 @@ def _script(size):
     return ImageFont.truetype(os.path.join(FONTS, 'PinyonScript-Regular.ttf'), size)
 
 def _asset(name, h):
-    im = Image.open(os.path.join(HERE, name)).convert('RGBA')
+    # NOTE (Catherine, 30 Dec): the logo is ALWAYS the established Briar leaf sprig (sprig.png), never redrawn.
+    # rose-mark.png / rose-stem.png are decoration only and must never sit in the logo spot.
+    im = Image.open(name if os.path.isabs(name) else os.path.join(HERE, name)).convert('RGBA')
     return im.resize((max(1, int(im.width * h / im.height)), int(h)), Image.LANCZOS)
 
 def _cover(im, w, h):
@@ -275,7 +277,7 @@ def build_elegant(a):
 
     if v == 'arch':
         d.rectangle((34 * S, 34 * S, W - 34 * S, H - 34 * S), outline=LINE, width=2 * S)
-        mk = _asset('rose-mark.png', 64 * S); im.paste(mk, (cx - mk.width // 2, 66 * S), mk)
+        mk = _asset(EMBLEM['path'], 62 * S); im.paste(mk, (cx - mk.width // 2, 70 * S), mk)
         draw_text(d, cx, 140 * S, a.brand, font('serif', 34 * S, 500), GREEN, track=12 * S)
         aw, ah = 470 * S, 530 * S + int(extra * 0.8); ax0 = cx - aw // 2; ay0 = 192 * S
         mask = Image.new('L', (aw, ah), 0); md = ImageDraw.Draw(mask)
@@ -315,7 +317,7 @@ def build_elegant(a):
         im.paste((150, 135, 110), (px + 10 * S - 40 * S + 40 * S, py + 16 * S), sh)
         im.paste(prr, (px, py), prr)
         st = _asset('rose-stem.png', 300 * S); im.paste(st, (W - st.width - 40 * S, H - st.height - 60 * S), st)
-        st2 = _asset('rose-mark.png', 70 * S); im.paste(st2, (W - 150 * S, 110 * S), st2)
+        st2 = _asset(EMBLEM['path'], 62 * S); im.paste(st2, (W - 140 * S, 100 * S), st2)
         d = ImageDraw.Draw(im)
         y = py + prr.height + 8 * S
         if a.kicker:
@@ -341,7 +343,8 @@ def build_elegant(a):
             d.line((cx - 150 * S, y, cx - 18 * S, y), fill=SAGE, width=2 * S)
             d.line((cx + 18 * S, y, cx + 150 * S, y), fill=SAGE, width=2 * S)
             d.polygon([(cx, y - 8 * S), (cx + 8 * S, y), (cx, y + 8 * S), (cx - 8 * S, y)], outline=SAGE, width=2 * S)
-        y = 140 * S + extra // 3
+        y = 100 * S + extra // 3
+        mk = _asset(EMBLEM['path'], 50 * S); im.paste(mk, (cx - mk.width // 2, y), mk); y += mk.height + 8 * S
         y += draw_text(d, cx, y, a.brand, font('serif', 40 * S, 500), GREEN, track=14 * S) - 4 * S
         y += draw_text(d, cx, y, a.sub, font('italic', 26 * S, 500), SUBC) + 18 * S
         orn(y); y += 30 * S
@@ -396,7 +399,7 @@ def build_elegant(a):
         # measure the block so it sits centred in the panel
         def block(draw, y0, dry):
             y = y0
-            mk = _asset('rose-mark.png', 54 * S)
+            mk = _asset(EMBLEM['path'], 58 * S)
             if not dry: im.paste(mk, (pcx - mk.width // 2, y), mk)
             y += mk.height + 10 * S
             y += (draw_text(draw, pcx, y, a.brand, font('serif', 32 * S, 500), GREEN, track=12 * S) if not dry else 40 * S) - 4 * S
