@@ -29,7 +29,7 @@ S=[
  ("Barn Goods ice cream","By the tub: salted caramel, peppermint crisp, vanilla, Turkish delight or coffee",[("",48)])]),
 ("Quiche, soup and salads","",[
  ("Butternut & feta quiche (vegetarian)","Honey-roasted butternut and feta, by the slice",[("",72)]),
- ("Chicken & mushroom quiche","With peppadews, by the slice",[("",75)]),
+ ("Chicken & mushroom quiche","Tender chicken and mushroom with sweet peppadews, by the slice, served with a fresh side salad",[("",75)]),
  ("Veggie soup (vegan)","Homemade, ask about today's flavour. With white or wholewheat toast",[("",72)]),
  ("Garden salad","Lettuce, tomato, cucumber, carrot, red onion, feta and olives. Vegan without feta. Add grilled chicken +R20",[("",78)]),
  ("The Orchard salad","Brie, apple, toasted pecans, lettuce, carrot, cucumber and tomato",[("",98)])]),
