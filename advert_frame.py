@@ -235,9 +235,156 @@ def build(a):
         draw_text(d, W // 2, H - m - hgt // 2 - 2, a.url, f_u, GREEN, track=3)
     return im
 
+# ---------- elegant layouts (30 Dec): arch, journal, menucard ----------
+SAGE = (110, 132, 108); PAPER = (243, 236, 220)
+
+def _script(size):
+    return ImageFont.truetype(os.path.join(FONTS, 'PinyonScript-Regular.ttf'), size)
+
+def _asset(name, h):
+    im = Image.open(os.path.join(HERE, name)).convert('RGBA')
+    return im.resize((max(1, int(im.width * h / im.height)), int(h)), Image.LANCZOS)
+
+def _cover(im, w, h):
+    s = max(w / im.width, h / im.height)
+    r = im.resize((int(im.width * s + 0.5), int(im.height * s + 0.5)), Image.LANCZOS)
+    x = (r.width - w) // 2; y = (r.height - h) // 2
+    return r.crop((x, y, x + w, y + h))
+
+def _url_line(d, W, H, S, url, col):
+    if url:
+        draw_text(d, W // 2, H - 66 * S, url, font('sans', 26 * S, 500), col, track=3 * S)
+
+def build_elegant(a):
+    S = 2
+    W, H = (1080, 1350) if a.size == 'portrait' else (1080, 1080)
+    W *= S; H *= S; cx = W // 2; extra = (H - 1080 * S)
+    v = a.variant
+    photo = load_photo(a.photo) if a.photo not in ('-', '') else None
+    if v == 'journal':
+        im = Image.new('RGB', (W, H), PAPER)
+        # faint paper grain
+        import random
+        rnd = random.Random(7); g = Image.new('L', (W // 8, H // 8))
+        g.putdata([128 + rnd.randint(-6, 6) for _ in range(g.width * g.height)])
+        g = g.resize((W, H), Image.BICUBIC)
+        im = Image.composite(Image.new('RGB', (W, H), (236, 228, 210)), im, g.point(lambda p: max(0, (p - 120) * 6)))
+    else:
+        im = Image.new('RGB', (W, H), BG)
+    d = ImageDraw.Draw(im)
+
+    if v == 'arch':
+        d.rectangle((34 * S, 34 * S, W - 34 * S, H - 34 * S), outline=LINE, width=2 * S)
+        mk = _asset('rose-mark.png', 64 * S); im.paste(mk, (cx - mk.width // 2, 66 * S), mk)
+        draw_text(d, cx, 140 * S, a.brand, font('serif', 34 * S, 500), GREEN, track=12 * S)
+        aw, ah = 470 * S, 530 * S + int(extra * 0.8); ax0 = cx - aw // 2; ay0 = 192 * S
+        mask = Image.new('L', (aw, ah), 0); md = ImageDraw.Draw(mask)
+        md.ellipse((0, 0, aw, aw), fill=255); md.rectangle((0, aw // 2, aw, ah), fill=255)
+        if photo is not None:
+            im.paste(_cover(photo, aw, ah), (ax0, ay0), mask)
+        g = 14 * S
+        d.arc((ax0 - g, ay0 - g, ax0 + aw + g, ay0 + aw + g), 180, 360, fill=SAGE, width=2 * S)
+        d.line((ax0 - g, ay0 + aw // 2, ax0 - g, ay0 + ah + g), fill=SAGE, width=2 * S)
+        d.line((ax0 + aw + g, ay0 + aw // 2, ax0 + aw + g, ay0 + ah + g), fill=SAGE, width=2 * S)
+        d.line((ax0 - g, ay0 + ah + g, ax0 + aw + g, ay0 + ah + g), fill=SAGE, width=2 * S)
+        y = ay0 + ah + g + 30 * S
+        if a.kicker:
+            y += draw_text(d, cx, y, a.kicker.upper(), font('sans', 22 * S, 500), MAUVE, track=6 * S) + 6 * S
+        ft, tl = fit_lines(d, a.title, 'serif', 54 * S, 500, 860 * S, 1, 40 * S)
+        for l in tl: y += draw_text(d, cx, y, l, ft, GREEN) - 4 * S
+        if a.tagline:
+            fi, ls = fit_lines(d, a.tagline, 'italic', 28 * S, 500, 820 * S, 2, 22 * S)
+            for l in ls: y += draw_text(d, cx, y, l, fi, TEXT) - 6 * S
+        y += 6 * S
+        bits = [b for b in (a.price, a.hours) if b]
+        if bits:
+            draw_text(d, cx, y, '   ·   '.join(bits).upper(), font('sans', 22 * S, 500), MUTED, track=4 * S)
+        _url_line(d, W, H, S, a.url, GREEN)
+
+    elif v == 'journal':
+        # tilted print with soft shadow
+        pw, ph = 600 * S, 450 * S + extra // 3; b = 18 * S
+        pr = Image.new('RGB', (pw + 2 * b, ph + 2 * b + 26 * S), (252, 250, 245))
+        if photo is not None: pr.paste(_cover(photo, pw, ph), (b, b))
+        ang = -3
+        sh = Image.new('L', (pr.width + 80 * S, pr.height + 80 * S), 0)
+        ImageDraw.Draw(sh).rectangle((40 * S, 40 * S, 40 * S + pr.width, 40 * S + pr.height), fill=110)
+        sh = sh.rotate(ang, resample=Image.BICUBIC, expand=True).filter(ImageFilter.GaussianBlur(14 * S))
+        prr = pr.convert('RGBA').rotate(ang, resample=Image.BICUBIC, expand=True)
+        px = cx - prr.width // 2 - 40 * S; py = 70 * S
+        im.paste((150, 135, 110), (px + 10 * S - 40 * S + 40 * S, py + 16 * S), sh)
+        im.paste(prr, (px, py), prr)
+        st = _asset('rose-stem.png', 300 * S); im.paste(st, (W - st.width - 40 * S, H - st.height - 60 * S), st)
+        st2 = _asset('rose-mark.png', 70 * S); im.paste(st2, (W - 150 * S, 110 * S), st2)
+        d = ImageDraw.Draw(im)
+        y = py + prr.height + 8 * S
+        if a.kicker:
+            y += draw_text(d, cx - 40 * S, y, a.kicker.upper(), font('sans', 20 * S, 500), MAUVE, track=6 * S) + 4 * S
+        fs = _script(78 * S)
+        while d.textlength(a.title, font=fs) > 760 * S and fs.size > 46 * S: fs = _script(fs.size - 4 * S)
+        y += draw_text(d, cx - 40 * S, y, a.title, fs, GREEN) - 10 * S
+        if a.tagline:
+            fi, ls = fit_lines(d, a.tagline, 'italic', 27 * S, 500, 700 * S, 2, 21 * S)
+            for l in ls: y += draw_text(d, cx - 40 * S, y, l, fi, TEXT) - 6 * S
+        y += 8 * S
+        if a.price:
+            y += draw_text(d, cx - 40 * S, y, a.price, font('serif', 46 * S, 600), GREEN) - 2 * S
+        if a.hours:
+            draw_text(d, cx - 40 * S, y, (a.brand + ' at Evergarde Estate  ·  ' + a.hours).upper(), font('sans', 19 * S, 500), MUTED, track=4 * S)
+        _url_line(d, W, H, S, a.url, GREEN)
+
+    elif v == 'menucard':
+        m1, m2 = 56 * S, 68 * S
+        d.rectangle((m1, m1, W - m1, H - m1), outline=GREEN, width=2 * S)
+        d.rectangle((m2, m2, W - m2, H - m2), outline=GREEN, width=1 * S)
+        def orn(y):
+            d.line((cx - 150 * S, y, cx - 18 * S, y), fill=SAGE, width=2 * S)
+            d.line((cx + 18 * S, y, cx + 150 * S, y), fill=SAGE, width=2 * S)
+            d.polygon([(cx, y - 8 * S), (cx + 8 * S, y), (cx, y + 8 * S), (cx - 8 * S, y)], outline=SAGE, width=2 * S)
+        y = 140 * S + extra // 3
+        y += draw_text(d, cx, y, a.brand, font('serif', 40 * S, 500), GREEN, track=14 * S) - 4 * S
+        y += draw_text(d, cx, y, a.sub, font('italic', 26 * S, 500), SUBC) + 18 * S
+        orn(y); y += 30 * S
+        if a.kicker:
+            y += draw_text(d, cx, y, a.kicker, font('italic', 32 * S, 500), MAUVE) + 2 * S
+        ft, tl = fit_lines(d, a.title, 'serif', 60 * S, 500, 800 * S, 2, 42 * S)
+        for l in tl: y += draw_text(d, cx, y, l, ft, GREEN) - 6 * S
+        y += 16 * S
+        if photo is not None:
+            dmt = 300 * S + extra // 3
+            ph = _cover(photo, dmt, dmt); mk = Image.new('L', (dmt, dmt), 0); ImageDraw.Draw(mk).ellipse((0, 0, dmt, dmt), fill=255)
+            im.paste(ph, (cx - dmt // 2, y), mk)
+            d.ellipse((cx - dmt // 2 - 10 * S, y - 10 * S, cx + dmt // 2 + 10 * S, y + dmt + 10 * S), outline=SAGE, width=2 * S)
+            y += dmt + 34 * S
+        if a.tagline:
+            fi, ls = fit_lines(d, a.tagline, 'italic', 28 * S, 500, 760 * S, 2, 22 * S)
+            for l in ls: y += draw_text(d, cx, y, l, fi, TEXT) - 6 * S
+        y += 12 * S
+        if a.price:
+            fp = font('serif', 50 * S, 600); fl = font('sans', 20 * S, 500)
+            label = (a.line[0] if a.line else 'By the slice').upper()
+            lw_ = tw(d, label, fl, 4 * S); pw_ = d.textlength(a.price, font=fp); gap = 300 * S
+            x0 = cx - (lw_ + gap + pw_) // 2
+            asc = fp.getmetrics()[0]; base = y + asc
+            la = fl.getmetrics()[0]
+            xx = x0
+            for ch in label: d.text((xx, base - la - 4 * S), ch, font=fl, fill=MUTED); xx += d.textlength(ch, font=fl) + 4 * S
+            dx = xx + 14 * S
+            while dx < x0 + lw_ + gap - 14 * S:
+                d.ellipse((dx, base - 10 * S, dx + 4 * S, base - 6 * S), fill=LINE); dx += 14 * S
+            d.text((x0 + lw_ + gap, y), a.price, font=fp, fill=GREEN)
+            y += asc + fp.getmetrics()[1] + 6 * S
+        if a.hours:
+            draw_text(d, cx, y, a.hours.upper(), font('sans', 20 * S, 500), MUTED, track=5 * S)
+        if a.url:
+            fu = font('sans', 24 * S, 500); uw = tw(d, a.url, fu, 3 * S)
+            d.rectangle((cx - uw // 2 - 20 * S, H - m2 - 18 * S, cx + uw // 2 + 20 * S, H - m1 + 18 * S), fill=BG)
+            draw_text(d, cx, H - m1 - sum(fu.getmetrics()) // 2 - 4 * S, a.url, fu, GREEN, track=3 * S)
+    return im.resize((W // S, H // S), Image.LANCZOS)
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('photo'); ap.add_argument('title'); ap.add_argument('tagline'); ap.add_argument('variant')
+    ap.add_argument('photo'); ap.add_argument('title'); ap.add_argument('tagline'); ap.add_argument('variant', help='middle | top | special | card | arch | journal | menucard')
     ap.add_argument('-o', '--out', default='out.jpg')
     ap.add_argument('--size', default='square', choices=['square', 'portrait'])
     ap.add_argument('--hours', default='Open 10am – 4pm')
@@ -261,7 +408,7 @@ def main():
         EMBLEM['path'] = a.emblem; EMBLEM['scale'] = 1.45
     for s in [a.title, a.tagline, a.kicker, a.price, a.hours] + a.line:
         if '—' in s: sys.exit('no em dashes please')
-    im = build(a)
+    im = build_elegant(a) if a.variant in ('arch', 'journal', 'menucard') else build(a)
     if a.out.lower().endswith('.png'): im.save(a.out)
     else: im.save(a.out, quality=92, subsampling=0)
     print(a.out)
