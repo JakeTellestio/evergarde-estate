@@ -380,11 +380,55 @@ def build_elegant(a):
             fu = font('sans', 24 * S, 500); uw = tw(d, a.url, fu, 3 * S)
             d.rectangle((cx - uw // 2 - 20 * S, H - m2 - 18 * S, cx + uw // 2 + 20 * S, H - m1 + 18 * S), fill=BG)
             draw_text(d, cx, H - m1 - sum(fu.getmetrics()) // 2 - 4 * S, a.url, fu, GREEN, track=3 * S)
+    elif v == 'split':
+        portrait = H > W
+        if portrait:
+            box = (0, 0, W, int(H * 0.56)); px0, py0, pw, ph = 0, 0, W, int(H * 0.56)
+            tx0, ty0, tw_, th_ = 0, ph, W, H - ph
+        else:
+            pw, ph = int(W * 0.5), H; px0, py0 = 0, 0
+            tx0, ty0, tw_, th_ = pw, 0, W - pw, H
+        if photo is not None: im.paste(_cover(photo, pw, ph), (px0, py0))
+        # fine sage rule along the seam and a thin inner border on the text panel
+        if portrait: d.line((40 * S, ph + 22 * S, W - 40 * S, ph + 22 * S), fill=SAGE, width=2 * S)
+        else: d.line((pw + 22 * S, 40 * S, pw + 22 * S, H - 40 * S), fill=SAGE, width=2 * S)
+        pcx = tx0 + tw_ // 2; maxw = tw_ - 120 * S
+        # measure the block so it sits centred in the panel
+        def block(draw, y0, dry):
+            y = y0
+            mk = _asset('rose-mark.png', 54 * S)
+            if not dry: im.paste(mk, (pcx - mk.width // 2, y), mk)
+            y += mk.height + 10 * S
+            y += (draw_text(draw, pcx, y, a.brand, font('serif', 32 * S, 500), GREEN, track=12 * S) if not dry else 40 * S) - 4 * S
+            fs = font('italic', 22 * S, 500)
+            y += (draw_text(draw, pcx, y, a.sub, fs, SUBC) if not dry else sum(fs.getmetrics())) + 26 * S
+            if a.kicker:
+                fk = font('sans', 20 * S, 500)
+                y += (draw_text(draw, pcx, y, a.kicker.upper(), fk, MAUVE, track=6 * S) if not dry else sum(fk.getmetrics())) + 8 * S
+            ft, tl = fit_lines(draw, a.title, 'serif', 56 * S, 500, maxw, 3, 38 * S)
+            for l in tl: y += (draw_text(draw, pcx, y, l, ft, GREEN) if not dry else sum(ft.getmetrics())) - 8 * S
+            y += 10 * S
+            if a.tagline:
+                fi, ls = fit_lines(draw, a.tagline, 'italic', 27 * S, 500, maxw, 4, 21 * S)
+                for l in ls: y += (draw_text(draw, pcx, y, l, fi, TEXT) if not dry else sum(fi.getmetrics())) - 6 * S
+            y += 16 * S
+            if a.price:
+                fp = font('serif', 50 * S, 600)
+                y += (draw_text(draw, pcx, y, a.price, fp, GREEN) if not dry else sum(fp.getmetrics()))
+            if a.hours:
+                fh = font('sans', 19 * S, 500)
+                y += (draw_text(draw, pcx, y, a.hours.upper(), fh, MUTED, track=5 * S) if not dry else sum(fh.getmetrics()))
+            return y - y0
+        hgt = block(d, 0, True)
+        area_top = ty0 + (40 * S if portrait else 0); area_h = th_ - (40 * S if portrait else 0) - 70 * S
+        block(d, area_top + max(20 * S, (area_h - hgt) // 2), False)
+        if a.url:
+            draw_text(d, pcx, H - 60 * S, a.url, font('sans', 24 * S, 500), GREEN, track=3 * S)
     return im.resize((W // S, H // S), Image.LANCZOS)
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('photo'); ap.add_argument('title'); ap.add_argument('tagline'); ap.add_argument('variant', help='middle | top | special | card | arch | journal | menucard')
+    ap.add_argument('photo'); ap.add_argument('title'); ap.add_argument('tagline'); ap.add_argument('variant', help='middle | top | special | card | arch | journal | menucard | split')
     ap.add_argument('-o', '--out', default='out.jpg')
     ap.add_argument('--size', default='square', choices=['square', 'portrait'])
     ap.add_argument('--hours', default='Open 10am – 4pm')
@@ -408,7 +452,7 @@ def main():
         EMBLEM['path'] = a.emblem; EMBLEM['scale'] = 1.45
     for s in [a.title, a.tagline, a.kicker, a.price, a.hours] + a.line:
         if '—' in s: sys.exit('no em dashes please')
-    im = build_elegant(a) if a.variant in ('arch', 'journal', 'menucard') else build(a)
+    im = build_elegant(a) if a.variant in ('arch', 'journal', 'menucard', 'split') else build(a)
     if a.out.lower().endswith('.png'): im.save(a.out)
     else: im.save(a.out, quality=92, subsampling=0)
     print(a.out)
